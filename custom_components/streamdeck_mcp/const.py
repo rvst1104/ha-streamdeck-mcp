@@ -9,6 +9,8 @@ MANUFACTURER: Final = "Elgato"
 
 #: Fallback poll; changes normally arrive as push notifications.
 POLL_INTERVAL: Final = timedelta(seconds=60)
+#: Raise a repair issue when Stream Deck has been unreachable this long.
+UNREACHABLE_ISSUE_AFTER: Final = timedelta(minutes=15)
 
 #: Sent to Stream Deck's ``generation_start``. Elgato stores it for analytics: keep it generic.
 TASK_DESCRIPTION: Final = (

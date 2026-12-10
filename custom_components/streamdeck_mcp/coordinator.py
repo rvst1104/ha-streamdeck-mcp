@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 import logging
 
 from aiostreamdeck_mcp import (
@@ -20,9 +21,12 @@ from aiostreamdeck_mcp import (
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, POLL_INTERVAL
+from .const import DOMAIN, POLL_INTERVAL, UNREACHABLE_ISSUE_AFTER
+from .setup_help import TROUBLESHOOTING_URL
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -61,23 +65,52 @@ class StreamDeckCoordinator(DataUpdateCoordinator[StreamDeckData]):
             update_interval=POLL_INTERVAL,
         )
         self.client = client
+        self._unreachable_since: datetime | None = None
+        self._issue_id = f"unreachable_{entry.entry_id}"
 
     async def _async_update_data(self) -> StreamDeckData:
         try:
             devices = await self.client.get_devices()
             actions = await self.client.get_executable_actions()
         except StreamDeckError as err:
+            self._track_unreachable()
             raise UpdateFailed(
                 translation_domain=DOMAIN,
                 translation_key="cannot_connect",
                 translation_placeholders={"error": str(err)},
             ) from err
+        self._track_reachable()
         info = self.client.server_info
         return StreamDeckData(
             actions={action.id: action for action in actions if action.is_executable},
             mcp_deck=next((device for device in devices if device.is_mcp_deck), None),
             app_version=info.version if info else "",
         )
+
+    def _track_unreachable(self) -> None:
+        now = dt_util.utcnow()
+        if self._unreachable_since is None:
+            self._unreachable_since = now
+        elif now - self._unreachable_since >= UNREACHABLE_ISSUE_AFTER:
+            ir.async_create_issue(
+                self.hass,
+                DOMAIN,
+                self._issue_id,
+                is_fixable=False,
+                severity=ir.IssueSeverity.WARNING,
+                translation_key="unreachable",
+                translation_placeholders={
+                    "title": self.config_entry.title,
+                    "url": self.client.url,
+                    "troubleshooting_url": TROUBLESHOOTING_URL,
+                },
+                learn_more_url=TROUBLESHOOTING_URL,
+            )
+
+    def _track_reachable(self) -> None:
+        if self._unreachable_since is not None:
+            self._unreachable_since = None
+            ir.async_delete_issue(self.hass, DOMAIN, self._issue_id)
 
     @callback
     def async_start_push(self) -> None:

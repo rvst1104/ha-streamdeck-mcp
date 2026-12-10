@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Connect to Stream Deck",
-        "description": "Enter the address of the computer that runs the Stream Deck app (8.0 or later) with its MCP HTTP server turned on.",
+        "description": "Enter the address of the computer that runs the Stream Deck app (8.0 or later).\n\nStream Deck only accepts connections from its own computer, so that computer first needs a port forwarding and a firewall rule for Home Assistant (addresses: **{ha_addresses}**). On Windows, run this in PowerShell; it asks for administrator rights and sets up both:\n\n```\n{windows_command}\n```\n\nmacOS and manual setup: [setup guide]({docs_url}).",
         "data": {
           "host": "[%key:common::config_flow::data::host%]",
           "port": "[%key:common::config_flow::data::port%]"
@@ -22,12 +22,17 @@
         "data_description": {
           "host": "[%key:component::streamdeck_mcp::config::step::user::data_description::host%]",
           "port": "[%key:component::streamdeck_mcp::config::step::user::data_description::port%]"
-        }
+        },
+        "description": "Enter the address of the computer that runs the Stream Deck app (8.0 or later).\n\nStream Deck only accepts connections from its own computer, so that computer first needs a port forwarding and a firewall rule for Home Assistant (addresses: **{ha_addresses}**). On Windows, run this in PowerShell; it asks for administrator rights and sets up both:\n\n```\n{windows_command}\n```\n\nmacOS and manual setup: [setup guide]({docs_url})."
       }
     },
     "error": {
       "cannot_connect": "[%key:common::config_flow::error::cannot_connect%]",
-      "unknown": "[%key:common::config_flow::error::unknown%]"
+      "unknown": "[%key:common::config_flow::error::unknown%]",
+      "no_response": "No answer from this address. Usually the firewall on the Stream Deck computer blocks Home Assistant, or the address is wrong. Run the setup command (again) with the addresses shown above.",
+      "connection_refused": "The computer answers, but nothing listens on this port. Run the setup command, or check the port.",
+      "streamdeck_not_answering": "The port forwarding works, but Stream Deck does not answer behind it. Is the app running, with the HTTP server turned on (Preferences → AI)?",
+      "not_streamdeck": "Something answers on this port, but it is not the Stream Deck MCP server. Check the port."
     },
     "abort": {
       "already_configured": "[%key:common::config_flow::abort::already_configured_device%]",
@@ -39,9 +44,15 @@
       "action": {
         "name": "Action",
         "state_attributes": {
-          "action_id": { "name": "Action ID" },
-          "action_type": { "name": "Action type" },
-          "description": { "name": "Description" }
+          "action_id": {
+            "name": "Action ID"
+          },
+          "action_type": {
+            "name": "Action type"
+          },
+          "description": {
+            "name": "Description"
+          }
         }
       }
     }
@@ -77,6 +88,12 @@
           "description": "ID of the action on the MCP Deck (see the action_id attribute of its button)."
         }
       }
+    }
+  },
+  "issues": {
+    "unreachable": {
+      "title": "{title} is unreachable",
+      "description": "Home Assistant has not reached Stream Deck at {url} for 15 minutes. Its buttons stay unavailable until it answers again.\n\nCommon causes:\n- The Stream Deck app is closed or the computer sleeps.\n- The computer's IP address changed: give it a fixed address in your router, then run the setup command again or use **Reconfigure** on the integration.\n- The port forwarding or firewall rule was removed.\n\nThis message disappears by itself once Stream Deck answers. More help: [troubleshooting]({troubleshooting_url})."
     }
   }
 }

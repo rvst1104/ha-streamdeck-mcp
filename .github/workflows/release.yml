@@ -19,6 +19,11 @@ jobs:
       - name: Build zip
         run: cd custom_components/streamdeck_mcp && zip -r ../../streamdeck_mcp.zip . -x '__pycache__/*'
       - name: Attach to release
-        run: gh release upload "${GITHUB_REF_NAME}" streamdeck_mcp.zip --clobber
+        run: |
+          assets=(streamdeck_mcp.zip)
+          for f in scripts/windows/setup-streamdeck-mcp.ps1 scripts/macos/setup-streamdeck-mcp.sh; do
+            [ -f "$f" ] && assets+=("$f")
+          done
+          gh release upload "${GITHUB_REF_NAME}" "${assets[@]}" --clobber
         env:
           GH_TOKEN: ${{ github.token }}

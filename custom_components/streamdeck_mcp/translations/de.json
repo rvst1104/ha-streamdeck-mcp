@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Mit Stream Deck verbinden",
-        "description": "Gib die Adresse des Computers ein, auf dem die Stream-Deck-App (ab 8.0) mit eingeschaltetem MCP-HTTP-Server läuft.",
+        "description": "Gib die Adresse des Computers ein, auf dem die Stream-Deck-App (ab 8.0) läuft.\n\nStream Deck nimmt nur Verbindungen vom eigenen Computer an. Dort braucht es deshalb zuerst eine Portweiterleitung und eine Firewall-Regel für Home Assistant (Adressen: **{ha_addresses}**). Unter Windows diesen Befehl in PowerShell ausführen; er fragt nach Administratorrechten und richtet beides ein:\n\n```\n{windows_command}\n```\n\nmacOS und manuelle Einrichtung: [Anleitung]({docs_url}).",
         "data": {
           "host": "Host",
           "port": "Port"
@@ -22,12 +22,17 @@
         "data_description": {
           "host": "IP-Adresse oder Hostname des Computers mit Stream Deck. Stream Deck lauscht nur auf 127.0.0.1, deshalb muss auf diesem Computer eine Portweiterleitung eingerichtet sein.",
           "port": "Port des Stream-Deck-MCP-Servers (Standard 29001)."
-        }
+        },
+        "description": "Gib die Adresse des Computers ein, auf dem die Stream-Deck-App (ab 8.0) läuft.\n\nStream Deck nimmt nur Verbindungen vom eigenen Computer an. Dort braucht es deshalb zuerst eine Portweiterleitung und eine Firewall-Regel für Home Assistant (Adressen: **{ha_addresses}**). Unter Windows diesen Befehl in PowerShell ausführen; er fragt nach Administratorrechten und richtet beides ein:\n\n```\n{windows_command}\n```\n\nmacOS und manuelle Einrichtung: [Anleitung]({docs_url})."
       }
     },
     "error": {
       "cannot_connect": "Verbindung fehlgeschlagen",
-      "unknown": "Unerwarteter Fehler"
+      "unknown": "Unerwarteter Fehler",
+      "no_response": "Keine Antwort von dieser Adresse. Meist blockiert die Firewall auf dem Stream-Deck-Computer Home Assistant, oder die Adresse stimmt nicht. Den Einrichtungsbefehl mit den oben angezeigten Adressen (erneut) ausführen.",
+      "connection_refused": "Der Computer antwortet, aber auf diesem Port lauscht nichts. Den Einrichtungsbefehl ausführen oder den Port prüfen.",
+      "streamdeck_not_answering": "Die Portweiterleitung funktioniert, aber Stream Deck antwortet dahinter nicht. Läuft die App, und ist der HTTP-Server an (Einstellungen → KI)?",
+      "not_streamdeck": "Auf diesem Port antwortet etwas, aber nicht der MCP-Server von Stream Deck. Den Port prüfen."
     },
     "abort": {
       "already_configured": "Gerät ist bereits konfiguriert",
@@ -39,9 +44,15 @@
       "action": {
         "name": "Aktion",
         "state_attributes": {
-          "action_id": { "name": "Aktions-ID" },
-          "action_type": { "name": "Aktionstyp" },
-          "description": { "name": "Beschreibung" }
+          "action_id": {
+            "name": "Aktions-ID"
+          },
+          "action_type": {
+            "name": "Aktionstyp"
+          },
+          "description": {
+            "name": "Beschreibung"
+          }
         }
       }
     }
@@ -77,6 +88,12 @@
           "description": "ID der Aktion auf dem MCP Deck (siehe Attribut action_id ihres Buttons)."
         }
       }
+    }
+  },
+  "issues": {
+    "unreachable": {
+      "title": "{title} ist nicht erreichbar",
+      "description": "Home Assistant erreicht Stream Deck unter {url} seit 15 Minuten nicht. Die Buttons bleiben nicht verfügbar, bis es wieder antwortet.\n\nHäufige Ursachen:\n- Die Stream-Deck-App ist geschlossen oder der Computer schläft.\n- Die IP-Adresse des Computers hat sich geändert: im Router eine feste Adresse vergeben, dann den Einrichtungsbefehl erneut ausführen oder die Integration **neu konfigurieren**.\n- Portweiterleitung oder Firewall-Regel wurden entfernt.\n\nDiese Meldung verschwindet von selbst, sobald Stream Deck antwortet. Mehr Hilfe: [Fehlerbehebung]({troubleshooting_url})."
     }
   }
 }

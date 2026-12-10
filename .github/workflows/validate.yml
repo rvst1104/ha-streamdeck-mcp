@@ -38,3 +38,27 @@ jobs:
       - run: ruff format --check .
       - run: mypy
       - run: python -m pytest
+
+  windows-script:
+    runs-on: windows-latest
+    if: hashFiles('scripts/windows/*.ps1') != ''
+    steps:
+      - uses: actions/checkout@v5
+      - name: PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+          $findings = Invoke-ScriptAnalyzer -Path scripts/windows -Recurse -Severity Warning,Error
+          $findings | Format-Table -AutoSize
+          if ($findings) { exit 1 }
+      - name: Dry run (Stream Deck is not installed on the runner)
+        shell: pwsh
+        run: ./scripts/windows/setup-streamdeck-mcp.ps1 -DryRun -HomeAssistant 192.0.2.10
+        continue-on-error: true
+
+  macos-script:
+    runs-on: ubuntu-latest
+    if: hashFiles('scripts/macos/*.sh') != ''
+    steps:
+      - uses: actions/checkout@v5
+      - run: shellcheck scripts/macos/*.sh

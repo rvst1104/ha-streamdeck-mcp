@@ -4,7 +4,9 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
-from aiostreamdeck_mcp import StreamDeckConnectionError
+from aiohttp import ClientConnectorError, ServerDisconnectedError
+from aiohttp.client_reqrep import ConnectionKey
+from aiostreamdeck_mcp import StreamDeckConnectionError, StreamDeckProtocolError
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -23,6 +25,9 @@ async def test_user_flow(hass: HomeAssistant, mock_client: MagicMock) -> None:
     assert result["type"] is FlowResultType.FORM
     assert result["step_id"] == "user"
     assert result["errors"] == {}
+    placeholders = result["description_placeholders"]
+    assert placeholders["ha_addresses"] == "192.168.1.10, 192.168.1.11"
+    assert placeholders["windows_command"].endswith("-HomeAssistant 192.168.1.10,192.168.1.11")
 
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_HOST: f" {HOST.upper()} ", CONF_PORT: PORT}
@@ -34,9 +39,30 @@ async def test_user_flow(hass: HomeAssistant, mock_client: MagicMock) -> None:
     mock_client.close.assert_awaited()
 
 
+def _wrapped(cause: Exception) -> StreamDeckConnectionError:
+    err = StreamDeckConnectionError("failed")
+    err.__cause__ = cause
+    return err
+
+
+_CONNECTOR_KEY = ConnectionKey("192.168.1.50", 29001, False, True, None, None, None)
+
+
 @pytest.mark.parametrize(
     ("error", "expected"),
-    [(StreamDeckConnectionError("down"), "cannot_connect"), (RuntimeError("bug"), "unknown")],
+    [
+        (_wrapped(TimeoutError()), "no_response"),
+        (
+            _wrapped(ClientConnectorError(_CONNECTOR_KEY, ConnectionRefusedError(111, "refused"))),
+            "connection_refused",
+        ),
+        (_wrapped(ClientConnectorError(_CONNECTOR_KEY, OSError(113, "no route"))), "no_response"),
+        (_wrapped(ServerDisconnectedError()), "streamdeck_not_answering"),
+        (_wrapped(ValueError("odd")), "cannot_connect"),
+        (StreamDeckConnectionError("answered HTTP 500"), "not_streamdeck"),
+        (StreamDeckProtocolError("no session id"), "not_streamdeck"),
+        (RuntimeError("bug"), "unknown"),
+    ],
 )
 async def test_user_flow_errors_recover(
     hass: HomeAssistant, mock_client: MagicMock, error: Exception, expected: str
@@ -78,7 +104,7 @@ async def test_reconfigure(
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"], {CONF_HOST: "192.168.1.50", CONF_PORT: 29002}
     )
-    assert result["errors"] == {"base": "cannot_connect"}
+    assert result["errors"] == {"base": "not_streamdeck"}
 
     mock_client.connect.side_effect = None
     result = await hass.config_entries.flow.async_configure(
@@ -115,3 +141,14 @@ async def test_reconfigure_to_other_configured_address(
     )
     assert result["type"] is FlowResultType.ABORT
     assert result["reason"] == "already_configured"
+
+
+async def test_no_lan_address_found(
+    hass: HomeAssistant, mock_client: MagicMock, mock_adapters: MagicMock
+) -> None:
+    mock_adapters.return_value = []
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    assert result["description_placeholders"]["ha_addresses"] == "?"
+    assert result["description_placeholders"]["windows_command"].endswith(
+        "-HomeAssistant <home-assistant-ip>"
+    )

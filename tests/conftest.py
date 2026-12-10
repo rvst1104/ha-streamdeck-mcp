@@ -55,9 +55,35 @@ SERVER_INFO = ServerInfo.from_initialize(
 )
 
 
+ADAPTERS = [
+    {"name": "lo", "ipv4": [{"address": "127.0.0.1", "network_prefix": 8}], "ipv6": []},
+    {"name": "hassio", "ipv4": [{"address": "172.30.32.1", "network_prefix": 23}], "ipv6": []},
+    {"name": "end0", "ipv4": [{"address": "192.168.1.10", "network_prefix": 24}], "ipv6": []},
+    {
+        "name": "wlan0",
+        "ipv4": [
+            {"address": "192.168.1.11", "network_prefix": 24},
+            {"address": "169.254.3.4", "network_prefix": 16},
+            {"address": "192.168.1.10", "network_prefix": 24},
+        ],
+        "ipv6": [],
+    },
+]
+
+
 @pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
     """Load custom_components in every test."""
+
+
+@pytest.fixture(autouse=True)
+def mock_adapters() -> Generator[AsyncMock]:
+    """Network adapters of the Home Assistant host."""
+    with patch(
+        "custom_components.streamdeck_mcp.setup_help.network.async_get_adapters",
+        AsyncMock(return_value=ADAPTERS),
+    ) as adapters:
+        yield adapters
 
 
 @pytest.fixture

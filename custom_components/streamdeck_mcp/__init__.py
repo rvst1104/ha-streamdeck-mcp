@@ -6,7 +6,7 @@ from aiostreamdeck_mcp import StreamDeckMCPClient
 
 from homeassistant.const import CONF_HOST, CONF_PORT, Platform
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import config_validation as cv, issue_registry as ir
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.typing import ConfigType
 
@@ -51,3 +51,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: StreamDeckConfigEntry) -
 async def async_unload_entry(hass: HomeAssistant, entry: StreamDeckConfigEntry) -> bool:
     """Unload a config entry."""
     return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+
+
+async def async_remove_entry(hass: HomeAssistant, entry: StreamDeckConfigEntry) -> None:
+    """Drop the entry's repair issue when it is deleted."""
+    ir.async_delete_issue(hass, DOMAIN, f"unreachable_{entry.entry_id}")
