@@ -1,0 +1,24 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check that the tag matches manifest.json
+        run: |
+          version=$(jq -r .version custom_components/streamdeck_mcp/manifest.json)
+          test "v$version" = "${GITHUB_REF_NAME}" || { echo "Tag ${GITHUB_REF_NAME} != v$version"; exit 1; }
+      - name: Build zip
+        run: cd custom_components/streamdeck_mcp && zip -r ../../streamdeck_mcp.zip . -x '__pycache__/*'
+      - name: Attach to release
+        run: gh release upload "${GITHUB_REF_NAME}" streamdeck_mcp.zip --clobber
+        env:
+          GH_TOKEN: ${{ github.token }}

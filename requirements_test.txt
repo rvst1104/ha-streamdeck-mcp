@@ -1,0 +1,2 @@
+aiostreamdeck-mcp==0.1.0
+pytest-homeassistant-custom-component

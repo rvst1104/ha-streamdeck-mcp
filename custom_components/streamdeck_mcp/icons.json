@@ -1,0 +1,14 @@
+{
+  "entity": {
+    "button": {
+      "action": {
+        "default": "mdi:gesture-tap-button"
+      }
+    }
+  },
+  "services": {
+    "execute_action": {
+      "service": "mdi:gesture-tap-button"
+    }
+  }
+}

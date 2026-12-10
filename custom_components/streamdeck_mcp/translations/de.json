@@ -1,0 +1,82 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mit Stream Deck verbinden",
+        "description": "Gib die Adresse des Computers ein, auf dem die Stream-Deck-App (ab 8.0) mit eingeschaltetem MCP-HTTP-Server läuft.",
+        "data": {
+          "host": "Host",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "IP-Adresse oder Hostname des Computers mit Stream Deck. Stream Deck lauscht nur auf 127.0.0.1, deshalb muss auf diesem Computer eine Portweiterleitung eingerichtet sein.",
+          "port": "Port des Stream-Deck-MCP-Servers (Standard 29001)."
+        }
+      },
+      "reconfigure": {
+        "title": "Stream-Deck-Adresse ändern",
+        "data": {
+          "host": "Host",
+          "port": "Port"
+        },
+        "data_description": {
+          "host": "IP-Adresse oder Hostname des Computers mit Stream Deck. Stream Deck lauscht nur auf 127.0.0.1, deshalb muss auf diesem Computer eine Portweiterleitung eingerichtet sein.",
+          "port": "Port des Stream-Deck-MCP-Servers (Standard 29001)."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Verbindung fehlgeschlagen",
+      "unknown": "Unerwarteter Fehler"
+    },
+    "abort": {
+      "already_configured": "Gerät ist bereits konfiguriert",
+      "reconfigure_successful": "Die Neukonfiguration war erfolgreich"
+    }
+  },
+  "entity": {
+    "button": {
+      "action": {
+        "name": "Aktion",
+        "state_attributes": {
+          "action_id": { "name": "Aktions-ID" },
+          "action_type": { "name": "Aktionstyp" },
+          "description": { "name": "Beschreibung" }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "cannot_connect": {
+      "message": "Die Stream-Deck-App ist nicht erreichbar: {error}"
+    },
+    "action_not_found": {
+      "message": "Die Aktion {action_id} liegt nicht mehr auf dem MCP Deck."
+    },
+    "execute_failed": {
+      "message": "Stream Deck konnte die Aktion nicht ausführen: {error}"
+    },
+    "entry_not_found": {
+      "message": "Keine Stream-Deck-(MCP)-Konfiguration mit der ID {entry_id} gefunden."
+    },
+    "entry_not_loaded": {
+      "message": "{title} ist nicht geladen."
+    }
+  },
+  "services": {
+    "execute_action": {
+      "name": "Aktion ausführen",
+      "description": "Führt eine Aktion auf dem MCP Deck aus, genau wie ein Druck auf ihre Taste.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Stream Deck",
+          "description": "Die Stream-Deck-App, an die die Aktion geht."
+        },
+        "action_id": {
+          "name": "Aktions-ID",
+          "description": "ID der Aktion auf dem MCP Deck (siehe Attribut action_id ihres Buttons)."
+        }
+      }
+    }
+  }
+}
