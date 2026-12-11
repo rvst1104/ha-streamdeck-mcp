@@ -15,9 +15,9 @@
   "loggers": [
     "aiostreamdeck_mcp"
   ],
-  "quality_scale": "silver",
+  "quality_scale": "gold",
   "requirements": [
     "aiostreamdeck-mcp==0.1.0"
   ],
-  "version": "0.2.0"
+  "version": "0.3.0"
 }

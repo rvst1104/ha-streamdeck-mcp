@@ -4,7 +4,9 @@ rules:
   appropriate-polling:
     status: done
     comment: Push via MCP notifications; a 60 s poll only detects lost connections.
-  brands: todo
+  brands:
+    status: done
+    comment: Shipped in the integration's brand/ folder (Home Assistant 2026.3+).
   common-modules: done
   config-flow-test-coverage: done
   config-flow: done
@@ -39,7 +41,7 @@ rules:
 
   # Gold
   devices: done
-  diagnostics: todo
+  diagnostics: done
   discovery:
     status: exempt
     comment: The Stream Deck app does not announce itself on the network.
@@ -54,7 +56,9 @@ rules:
   docs-troubleshooting: done
   docs-use-cases: done
   dynamic-devices: done
-  entity-category: todo
+  entity-category:
+    status: exempt
+    comment: Every button is an action the user placed on the MCP Deck; none is configuration or diagnostic.
   entity-device-class:
     status: exempt
     comment: Buttons that execute arbitrary Stream Deck actions have no matching device class.

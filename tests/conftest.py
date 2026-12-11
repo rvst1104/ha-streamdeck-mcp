@@ -56,11 +56,27 @@ SERVER_INFO = ServerInfo.from_initialize(
 
 
 ADAPTERS = [
-    {"name": "lo", "ipv4": [{"address": "127.0.0.1", "network_prefix": 8}], "ipv6": []},
-    {"name": "hassio", "ipv4": [{"address": "172.30.32.1", "network_prefix": 23}], "ipv6": []},
-    {"name": "end0", "ipv4": [{"address": "192.168.1.10", "network_prefix": 24}], "ipv6": []},
+    {
+        "name": "lo",
+        "enabled": True,
+        "ipv4": [{"address": "127.0.0.1", "network_prefix": 8}],
+        "ipv6": [],
+    },
+    {
+        "name": "hassio",
+        "enabled": True,
+        "ipv4": [{"address": "172.30.32.1", "network_prefix": 23}],
+        "ipv6": [],
+    },
+    {
+        "name": "end0",
+        "enabled": True,
+        "ipv4": [{"address": "192.168.1.10", "network_prefix": 24}],
+        "ipv6": [],
+    },
     {
         "name": "wlan0",
+        "enabled": True,
         "ipv4": [
             {"address": "192.168.1.11", "network_prefix": 24},
             {"address": "169.254.3.4", "network_prefix": 16},

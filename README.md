@@ -210,6 +210,9 @@ The setup dialog tells you which part is missing:
 - **A key is missing**: only keys on the MCP Deck are listed, and only those whose controller is a key.
 - On Windows, `setup-streamdeck-mcp.ps1 -Status` shows and tests the current setup.
 - Turn on debug logging for the integration in its menu to see the MCP traffic.
+- **Download diagnostics** in the integration's menu when you open an issue. The file shows the
+  connection state, the last error, the Stream Deck version and the keys on the MCP Deck. The address,
+  the key titles and your descriptions are removed, so you can attach it as it is.
 
 ## Removal
 

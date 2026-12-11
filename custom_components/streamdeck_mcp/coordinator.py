@@ -68,6 +68,11 @@ class StreamDeckCoordinator(DataUpdateCoordinator[StreamDeckData]):
         self._unreachable_since: datetime | None = None
         self._issue_id = f"unreachable_{entry.entry_id}"
 
+    @property
+    def unreachable_since(self) -> datetime | None:
+        """When the app stopped answering, or ``None`` while it is reachable."""
+        return self._unreachable_since
+
     async def _async_update_data(self) -> StreamDeckData:
         try:
             devices = await self.client.get_devices()
