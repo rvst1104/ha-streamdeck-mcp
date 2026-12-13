@@ -128,8 +128,14 @@ integration loses the connection when the address changes; then run the setup ag
 
 ## Installation
 
-1. In Home Assistant, open the **Marketplace** (HACS), choose **Custom repositories**, and add
-   `https://github.com/rvst1104/ha-streamdeck-mcp` as an **Integration**.
+<!-- ha-marketplace:exclude-start -->
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=rvst1104&repository=ha-streamdeck-mcp&category=integration)
+<!-- ha-marketplace:exclude-end -->
+
+1. Open the repository in the Home Assistant **Marketplace** with the button above. If you open the
+   Marketplace yourself, search for **Stream Deck (MCP)**; until the integration is listed there,
+   choose **Custom repositories** and add `https://github.com/rvst1104/ha-streamdeck-mcp` as an
+   **Integration**.
 2. Install **Stream Deck (MCP)** and restart Home Assistant.
 3. Go to **Settings → Devices & services → Add integration** and pick **Stream Deck (MCP)**.
 

@@ -23,9 +23,6 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
-          # The icon ships in custom_components/streamdeck_mcp/brand/ (HA 2026.3+); this check only
-          # looks at home-assistant/brands, where custom integrations no longer go.
-          ignore: brands
 
   test:
     runs-on: ubuntu-latest
