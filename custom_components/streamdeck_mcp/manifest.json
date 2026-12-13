@@ -19,5 +19,5 @@
   "requirements": [
     "aiostreamdeck-mcp==0.1.0"
   ],
-  "version": "0.3.2"
+  "version": "1.0.0"
 }
